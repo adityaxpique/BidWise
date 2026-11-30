@@ -112,3 +112,45 @@ def dissect_folder(
     folder: Path, extractor: Extractor = extract_rules, mode: str = "rules"
 ) -> DissectResult:
     return dissect_docs(parse_folder(folder), extractor, mode)
+
+
+def dissect_llm(
+    docs: list[ParsedDoc],
+    llm,
+    extract_model: str | None = None,
+    classify_model: str | None = None,
+    second_pass: bool = True,
+) -> DissectResult:
+    """LLM extraction, then (optionally) a second pass on the sentences the sweep flagged."""
+    from bidwise.dissect.llm_extract import classify_missed, extract_llm
+
+    result = dissect_docs(docs, extractor=lambda d: extract_llm(d, llm, extract_model), mode="llm")
+    if second_pass and result.sweep.possible_missed:
+        extra = classify_missed(result.sweep.possible_missed, llm, classify_model)
+        if extra:
+            reqs, dropped = anchor_candidates(extra, docs)
+            merged, folded = merge(result.requirements + reqs)
+            result.requirements = number(merged, docs)
+            result.sweep = sweep(docs, result.requirements)
+            result.candidates += len(extra)
+            result.dropped_unanchored += dropped
+            result.merged += folded
+    result.llm_usage = llm.usage.as_dict()
+    return result
+
+
+def dissect(folder: Path, mode: str = "rules", llm=None, settings=None) -> DissectResult:
+    """Entry point used by the CLI: `mode` is rules | llm."""
+    docs = parse_folder(folder)
+    if mode == "rules":
+        return dissect_docs(docs)
+    if llm is None:
+        from bidwise.llm import get_llm
+
+        llm = get_llm("auto", max_calls=getattr(settings, "llm_max_calls", None))
+    return dissect_llm(
+        docs,
+        llm,
+        extract_model=getattr(settings, "llm_extract_model", None),
+        classify_model=getattr(settings, "llm_fast_model", None),
+    )

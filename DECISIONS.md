@@ -210,3 +210,18 @@ Each entry records a design decision, the alternatives, and the trade-offs accep
 - Why: keeps coverage meaningful while staying transparent. Trade-off: a mis-classified tenderer
   requirement would hide in the buyer-side list, so the report still shows that list.
 - Revisit if: the buyer-side heuristic misfires on real documents.
+
+## D-020: LLM mode reuses anchoring, merge and sweep; FakeLLM is rules-backed
+- Milestone: M7
+- Context: The LLM path must be testable without a key, and its output must be held to the same
+  "no anchor, no requirement" standard as rules.
+- Options considered: separate LLM pipeline; LLM as just another extractor feeding the same
+  anchor → merge → sweep steps.
+- Decision: `extract_llm` returns `Candidate`s like the rules do. Structured outputs (JSON schema)
+  with an exact-quote instruction; a second pass asks a cheaper model (`claude-haiku-5-5`) about
+  each sentence the sweep flagged. The FakeLLM's default handlers wrap the rules so offline runs
+  exercise every line of the LLM code path; a test injects a hallucinated quote and checks it is
+  dropped.
+- Why: one verification path for both modes; fair rules-vs-LLM comparison. Trade-off: the fake
+  can't show the LLM's real recall advantage (e.g. on held-out phrasing), which needs `make demo-llm`.
+- Revisit if: verbatim-quote drops are frequent with the real model (then try citations).
