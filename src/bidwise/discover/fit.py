@@ -7,7 +7,7 @@ from datetime import date
 
 from bidwise.config import Settings
 from bidwise.discover.bm25 import BM25
-from bidwise.ingest.common import PROVINCES, county_in
+from bidwise.ingest.common import NUTS_COUNTIES, PROVINCES, county_in
 from bidwise.matching import org_key, same_org
 from bidwise.models import Award, CompanyProfile, Notice
 from bidwise.profile.company import average_turnover
@@ -93,24 +93,42 @@ def value_component(
     return 1.0, f"€{value:,.0f} within your comfort band", flags
 
 
+def _in_regions(county: str, regions: set[str]) -> str | None:
+    if county.lower() in regions:
+        return f"{county} is one of your regions"
+    for province, counties in PROVINCES.items():
+        if province.lower() in regions and county in counties:
+            return f"{county} is in {province}"
+    return None
+
+
 def region_component(notice: Notice, profile: CompanyProfile) -> tuple[float, str]:
+    """County (from location or buyer name) first; TED NUTS regions get partial credit when
+    one of their counties is yours."""
     if not profile.regions:
         return 0.5, "no regions in profile"
     regions = {r.lower() for r in profile.regions}
-    if "ireland" in regions and notice.source in ("etenders", "ted") and not notice.location:
-        return 0.7, "location not stated; Irish notice"
-    if not notice.location:
-        return 0.5, "location not stated"
-    loc = notice.location
-    county = county_in(loc) or loc
-    if loc.lower() in regions or county.lower() in regions:
+    irish = notice.source in ("etenders", "ted")
+    loc = notice.location or ""
+    county = county_in(loc) or county_in(notice.buyer)
+    if loc.lower() in regions:
         return 1.0, f"{loc} is one of your regions"
-    for province, counties in PROVINCES.items():
-        if province.lower() in regions and county in counties:
-            return 1.0, f"{county} is in {province}"
-    if "ireland" in regions and notice.source in ("etenders", "ted"):
-        return 0.6, f"{loc}: outside your core regions but in Ireland"
-    return 0.2, f"{loc} is outside your regions"
+    if county and (why := _in_regions(county, regions)):
+        return 1.0, why
+    nuts_counties = NUTS_COUNTIES.get(loc, [])
+    hits = [c for c in nuts_counties if _in_regions(c, regions)]
+    if hits:
+        return 0.8, f"{loc} region includes {', '.join(hits)}"
+    if not loc and not county:
+        return (
+            (0.7, "location not stated; Irish notice")
+            if "ireland" in regions and irish
+            else (0.5, "location not stated")
+        )
+    where = county or loc
+    if "ireland" in regions and irish:
+        return 0.6, f"{where}: outside your core regions but in Ireland"
+    return 0.2, f"{where} is outside your regions"
 
 
 def deadline_component(

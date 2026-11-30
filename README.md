@@ -258,13 +258,17 @@ on unseen phrasing that avoids obligation words, and the sweep can't see those s
 Precision of 1.0 means the buyer-side distractors are handled, not that real documents will be
 this clean. Synthetic numbers are an upper bound; real-document numbers need the gold labels.
 
-- **TED answer key:** 5 TED notices in the fixtures have structured award criteria, but no
-  matching documents are available yet, so criteria recall is not measured.
+- **TED answer key:** 95 of 200 recent Irish TED notices (live run) carry structured award
+  criteria, but no matching documents are available yet, so criteria recall is not measured.
+  `bidwise evaluate ted` lists the candidate publication numbers to download.
 - **Rules vs LLM:** no API key was available when these numbers were produced, so only the
   FakeLLM path was run (identical to rules by construction). Run `make demo-llm` with a key to
   fill in the comparison, especially on `hard_b`.
-- **Matching:** no labels yet. Unresolved rate on the fixtures is 46%. The fixture CRO sample was
-  built to include likely matches, so treat that rate as optimistic.
+- **Matching:** no labels yet. On the live data, 17,438 distinct supplier names resolved as
+  8,357 match / 2,308 possible / 6,773 no match against 829,421 CRO companies (unresolved rate
+  38.8%). Unresolved names include foreign suppliers, sole traders and trading names, which
+  aren't in the register. A stratified sample of 200 pairs from that run is in
+  `labels/matches_todo.jsonl`, waiting for labels.
 
 ## Project layout
 

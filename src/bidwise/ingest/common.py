@@ -31,6 +31,18 @@ NUTS_IE = {
 }  # fmt: skip
 
 
+NUTS_COUNTIES = {
+    "Border": ["Cavan", "Donegal", "Leitrim", "Louth", "Monaghan", "Sligo"],
+    "West": ["Galway", "Mayo", "Roscommon"],
+    "Mid-West": ["Clare", "Limerick", "Tipperary"],
+    "South-East": ["Carlow", "Kilkenny", "Waterford", "Wexford"],
+    "South-West": ["Cork", "Kerry"],
+    "Dublin": ["Dublin"],
+    "Mid-East": ["Kildare", "Meath", "Wicklow"],
+    "Midland": ["Laois", "Longford", "Offaly", "Westmeath"],
+}
+
+
 def _key(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
