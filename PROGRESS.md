@@ -8,6 +8,7 @@
 - [x] M3 Ingest: eTenders (CKAN URL discovery, cp1252, multi-supplier split), CRO (chunked), TED (search + eForms criteria + results), FTS (OCDS + attachment discovery)
 - [x] M4 Company profile (YAML + CRO enrichment) and discover with six-component explainable fit; Rich table + reports/discover.html
 - [x] M5 Synthetic tender packs (4 docs, PDF+DOCX mix, varied phrasing, buried items, distractors, award table) with answer_key.json; byte-deterministic per seed
+- [x] M6 Parse (PDF+DOCX, offsets, headings, tables) + rules extraction + anchoring + sweep + merge. Synthetic (20 packs): pass/fail recall 0.93, precision 1.00; held-out phrasing recall 0.00 (see D-018)
 
 ## Notes
 

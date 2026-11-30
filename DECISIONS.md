@@ -182,3 +182,31 @@ Each entry records a design decision, the alternatives, and the trade-offs accep
 - Why: no impersonation risk; distractors keep the precision metric honest. Trade-off: buyer
   distractors are a narrow sample of real-world noise.
 - Revisit if: hand-labelled real documents show other common false-positive patterns.
+
+## D-018: Held-out phrasing pools keep the synthetic metric honest
+- Milestone: M6
+- Context: The same person wrote the synthetic generator and the rules. The first run scored
+  recall 0.99 / precision 1.0: the rules had simply learned the templates.
+- Options considered: report that number; add a pool of harder phrasings and never tune on it.
+- Decision: each requirement template has three phrasing pools: `standard`, `hard_a` and
+  `hard_b` (25% of picks are hard). After measuring pass/fail recall 0.88 with pool A, generic
+  obligation cues were added to the rules ("prerequisite", "not permitted", "needs to",
+  "is to be", "due by", "please confirm", amounts followed by "minimum"/"or more"). Pool B was
+  written **before** that change and the rules were not tuned on it; words unique to pool B
+  ("has to", "precondition", "may not", "close at") were deliberately left out of the rules.
+  The answer key records the pool, and `evaluate synthetic` reports recall per pool.
+- Why: shows how much the rules overfit and how they generalise. Result (20 packs): standard
+  1.00, hard_a 0.94, **hard_b 0.00**; pass/fail recall 0.93 overall (meets the ≥ 0.9 bar only
+  because 75% of phrasing is standard). The sweep can't catch hard_b either (no modal verb), which
+  is the clearest argument for LLM mode on real documents.
+- Revisit if: hand-labelled real documents become available; they replace this proxy.
+
+## D-019: The coverage sweep excludes buyer-side obligations from the denominator
+- Milestone: M6
+- Context: Sentences like "The evaluation committee shall consist of..." contain modals but bind
+  the buyer. Counting them would make coverage look worse for correctly skipping them.
+- Decision: such sentences (buyer as grammatical subject of the modal) are listed separately as
+  "buyer-side, skipped" and are not in the coverage denominator.
+- Why: keeps coverage meaningful while staying transparent. Trade-off: a mis-classified tenderer
+  requirement would hide in the buyer-side list, so the report still shows that list.
+- Revisit if: the buyer-side heuristic misfires on real documents.
