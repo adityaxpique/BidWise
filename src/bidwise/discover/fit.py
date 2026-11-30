@@ -154,6 +154,10 @@ def buyer_component(
 # ---------------------------------------------------------------- scoring
 
 
+SMALL_CORPUS = 5
+TERMS_FOR_FULL_MARKS = 6
+
+
 def profile_query(profile: CompanyProfile) -> str:
     return " ".join(profile.keywords) + " " + profile.capabilities
 
@@ -179,7 +183,10 @@ def score_notices(
     for i, notice in enumerate(notices):
         cpv_s, cpv_r = cpv_component(notice, profile)
         terms = index.matched_terms(query, i)
-        kw_s = round(min(1.0, raw[i] / top), 2)
+        if len(notices) >= SMALL_CORPUS:
+            kw_s = round(min(1.0, raw[i] / top), 2)
+        else:  # BM25 normalised over 1-4 notices is meaningless; use matched-term share
+            kw_s = round(min(1.0, len(terms) / TERMS_FOR_FULL_MARKS), 2)
         kw_r = f"matched: {', '.join(terms[:6])}" if terms else "no keyword overlap"
         val_s, val_r, val_flags = value_component(notice, profile, settings)
         reg_s, reg_r = region_component(notice, profile)

@@ -35,6 +35,13 @@ SUBJECTS = [
     ("Managed IT Support Services", "managed IT service desk and infrastructure support"),
     ("Cloud Migration Services", "the migration of line-of-business applications to the cloud"),
 ]
+SUBJECT_CPV = {
+    "Planning Case Management System": "72212000",
+    "Data Platform and Analytics Services": "72300000",
+    "Website Redevelopment and Hosting": "72413000",
+    "Managed IT Support Services": "72253000",
+    "Cloud Migration Services": "72222300",
+}
 MONTHS = [
     "January",
     "February",
@@ -739,6 +746,9 @@ def build_pack(seed: int) -> tuple[str, dict[str, Any], Pack]:
         "title": title,
         "deadline": deadline.replace(hour=12).isoformat(),
         "documents": [f"{d.name}.{d.fmt}" for d in pack.docs],
+        "cpv_codes": [SUBJECT_CPV[title]],
+        "estimated_value": float(rng.choice([250_000, 600_000, 900_000, 2_500_000])),
+        "location": rng.choice(["Galway", "Kerry", "Dublin", "Cork", "Meath"]),
         "synthetic": True,
     }
     return tender_id, meta, pack

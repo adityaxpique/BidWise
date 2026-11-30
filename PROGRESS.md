@@ -10,6 +10,7 @@
 - [x] M5 Synthetic tender packs (4 docs, PDF+DOCX mix, varied phrasing, buried items, distractors, award table) with answer_key.json; byte-deterministic per seed
 - [x] M6 Parse (PDF+DOCX, offsets, headings, tables) + rules extraction + anchoring + sweep + merge. Synthetic (20 packs): pass/fail recall 0.93, precision 1.00; held-out phrasing recall 0.00 (see D-018)
 - [x] M7 LLM extraction mode: section-aware chunks, structured-output schema, second pass on sweep misses; FakeLLM (rules-backed) offline, Anthropic (claude-sonnet-5-5 / claude-haiku-5-5) when keyed. No API key was available overnight, so the live Anthropic path is untested beyond SDK signature checks.
+- [x] M8 Decide: deterministic gap analysis (turnover over N years, insurance by type, certifications, references in window, tax), bid/no-bid with fixability windows, weight-proportional outline with [EVIDENCE NEEDED] and a fact-scanner test, XLSX matrix, `bidwise analyse` + `bidwise report`
 
 ## Notes
 

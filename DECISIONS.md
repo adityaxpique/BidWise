@@ -225,3 +225,27 @@ Each entry records a design decision, the alternatives, and the trade-offs accep
 - Why: one verification path for both modes; fair rules-vs-LLM comparison. Trade-off: the fake
   can't show the LLM's real recall advantage (e.g. on held-out phrasing), which needs `make demo-llm`.
 - Revisit if: verbatim-quote drops are frequent with the real model (then try citations).
+
+## D-021: Fixability of a failed pass/fail item depends on its category and the days left
+- Milestone: M8
+- Context: "Any unmet pass/fail → no_bid, or bid_with_conditions if fixable before the deadline."
+- Options considered: treat every gap as fatal; let the user flag fixable ones; a category table.
+- Decision: a small table of typical lead times: insurance 14 days, eligibility paperwork
+  (e.g. tax clearance) 10, staffing 30, certification 150. Turnover, references and a missed
+  deadline are never fixable. If every hard fail is fixable within the days left →
+  `bid_with_conditions`; otherwise `no_bid`.
+- Why: simple, explainable, conservative. Trade-off: the lead times are rules of thumb, shown in
+  the rationale so the user can overrule them.
+- Revisit if: users report different lead times (make them configurable in bidwise.yaml).
+
+## D-022: Outline lines are typed so a test can prove no facts were invented
+- Milestone: M8
+- Context: The no-invented-facts guarantee needs a mechanical check.
+- Decision: computed sizes appear only on `Allocation:` lines; tender text only on `> R0xx:` quote
+  lines; everything else may contain only numbers found in the profile or tender text. The test
+  strips `[EVIDENCE NEEDED: …]` placeholders and requirement IDs, then fails on any other number or
+  on first-person claim phrases ("we have", "our team", ...). A second test proves the scanner
+  catches an invented "47 similar projects".
+- Why: turns the guarantee into a regression test. Trade-off: it can't judge paraphrased claims
+  without numbers; the outline therefore never paraphrases company facts.
+- Revisit if: LLM drafting is added (then run the same scanner as a contract test).

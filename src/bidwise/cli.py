@@ -229,6 +229,60 @@ def discover(
     console.print(f"Report: {out}")
 
 
+@app.command()
+def analyse(
+    tender_folder: Path = typer.Argument(..., help="Folder with the tender's PDF/DOCX files."),
+    profile: Path = typer.Option(..., help="company_profile.yaml"),
+    mode: str = typer.Option("rules", help="rules | llm"),
+    today: str | None = typer.Option(None, help="Override today's date (YYYY-MM-DD)."),
+    reports: Path = typer.Option(Path("reports"), help="Output root."),
+    db: Path = DB_OPTION,
+) -> None:
+    """Extract every requirement, check it against your profile, and write the bid pack."""
+    from bidwise.analyse import analyse as run
+    from bidwise.config import load_settings
+    from bidwise.profile.company import load_profile
+
+    if mode not in ("rules", "llm"):
+        raise typer.BadParameter("mode must be rules or llm")
+    settings = load_settings()
+    store = Store(db) if db.exists() else None
+    a = run(tender_folder, load_profile(profile), settings, mode=mode, store=store,
+            reports_root=reports, today=_since(today))  # fmt: skip
+    s = a.result.stats
+    colour = {"bid": "green", "no_bid": "red", "bid_with_conditions": "yellow"}[a.decision.call]
+    console.print(f"[bold {colour}]{a.decision.call.upper()}[/]  {a.title}")
+    for line in a.decision.rationale:
+        console.print(f"  - {line}")
+    console.print(
+        f"{s['requirements']} requirements ({s.get('kind_pass_fail', 0)} pass/fail), "
+        f"coverage {s['coverage']:.0%}, {s['possible_missed']} possibly missed, "
+        f"{s['dropped_unanchored']} unanchored dropped"
+    )
+    console.print(f"Wrote {a.out_dir}/report.html, compliance_matrix.xlsx, outline.md")
+
+
+@app.command()
+def report(
+    tender_id: str,
+    open_: bool = typer.Option(False, "--open", help="Open in the browser."),
+    reports: Path = typer.Option(Path("reports")),
+) -> None:
+    """Re-render reports/<tender-id>/report.html from its saved result.json."""
+    import webbrowser
+
+    from bidwise.analyse import render_report
+
+    folder = reports / tender_id
+    result = folder / "result.json"
+    if not result.exists():
+        raise typer.BadParameter(f"no analysis found at {result}; run `bidwise analyse` first")
+    out = render_report(json.loads(result.read_text(encoding="utf-8")), folder / "report.html")
+    console.print(f"Report: {out}")
+    if open_:
+        webbrowser.open(out.resolve().as_uri())
+
+
 @synth_app.command("tender")
 def synth_tender(
     seed: int = typer.Option(1),

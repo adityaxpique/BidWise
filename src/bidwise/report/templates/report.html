@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Bidwise · {{ p.title }}{% endblock %}
+{% block body %}
+{% set d = p.decision %}
+{% set call_label = {"bid": "Bid", "no_bid": "No bid", "bid_with_conditions": "Bid, with conditions"}[d.call] %}
+<header class="top">
+  <h1>{{ p.title }}</h1>
+  <div class="meta">Bid pack for {{ p.profile_name }}<br>{{ p.tender_id }} · {{ p.mode }} extraction{% if p.meta.synthetic %} · <strong>synthetic test tender</strong>{% endif %}</div>
+</header>
+
+<section class="panel decision c-{{ d.call }}">
+  <div class="call"><span class="pill c-{{ d.call }}">{{ call_label }}</span></div>
+  <ul>
+    {% for line in d.rationale %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+  {% if d.hard_fails %}
+  <h3>Hard fails</h3>
+  <table>
+    {% for rid in d.hard_fails %}{% set r = by_id[rid] %}
+    <tr><td><strong>{{ rid }}</strong></td><td>{{ r.context.quote }}</td><td><span class="pill s-gap">gap</span> {{ r.gap.reason }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% set top_gaps = d.gaps_to_close | reject("in", d.hard_fails) | list %}
+  {% if top_gaps %}
+  <h3>Gaps to close and evidence to gather</h3>
+  <table>
+    {% for rid in top_gaps[:10] %}{% set r = by_id[rid] %}
+    <tr><td><strong>{{ rid }}</strong></td><td>{{ r.context.quote }}</td><td><span class="pill s-{{ r.gap.status }}">{{ r.gap.status.replace('_', ' ') }}</span> {{ r.gap.reason }}</td></tr>
+    {% endfor %}
+  </table>
+  {% if top_gaps|length > 10 %}<p class="muted small">and {{ top_gaps|length - 10 }} more in the matrix.</p>{% endif %}
+  {% endif %}
+  {% if d.risky_unknowns %}
+  <h3>Riskiest unknowns</h3>
+  <p class="small muted">Pass/fail items the company profile can't answer. Check each one before committing to bid.</p>
+  <ul class="small">{% for rid in d.risky_unknowns %}<li><strong>{{ rid }}</strong> {{ by_id[rid].context.quote }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<div class="grid">
+  <div class="stat"><div class="k">Requirements</div><div class="v">{{ p.stats.requirements }}</div></div>
+  <div class="stat"><div class="k">Pass/fail</div><div class="v">{{ p.stats.get('kind_pass_fail', 0) }}</div></div>
+  <div class="stat"><div class="k">Coverage (modal sentences)</div><div class="v">{{ '%.0f'|format(p.stats.coverage * 100) }}%</div></div>
+  <div class="stat"><div class="k">Fit score</div><div class="v">{{ p.fit.total if p.fit else '—' }}</div></div>
+</div>
+<p class="small"><a href="compliance_matrix.xlsx">compliance_matrix.xlsx</a> · <a href="outline.md">outline.md</a> · <a href="result.json">result.json</a>
+ · Status: {% for s, n in status_counts|dictsort %}<span class="pill s-{{ s }}">{{ s.replace('_', ' ') }} {{ n }}</span> {% endfor %}</p>
+
+{% if p.fit %}
+<h2>Fit breakdown</h2>
+<section class="panel">
+  <table class="small">
+    <thead><tr><th>Component</th><th class="num">Score</th><th class="num">Weight</th><th>Why</th></tr></thead>
+    {% for c in p.fit.components %}
+    <tr><td>{{ c.name }}</td><td class="num"><div class="meter"><i style="width: {{ (c.score * 100)|round(0) }}%"></i></div></td><td class="num">{{ '%.0f'|format(c.weight * 100) }}%</td><td>{{ c.reason }}</td></tr>
+    {% endfor %}
+  </table>
+  {% for f in p.fit.flags %}<div class="flag">⚑ {{ f }}</div>{% endfor %}
+</section>
+{% endif %}
+
+<h2>Award criteria</h2>
+<section class="panel">
+  {% if awards %}
+    {{ svg.stacked_bar(awards) | safe }}
+    {% set total = awards | sum(attribute=1) %}
+    {% if total < 95 or total > 105 %}<p class="flag">⚑ Extracted weights sum to {{ total }}%, not 100%. Check the award-criteria table.</p>{% endif %}
+  {% else %}
+    <p class="muted">No award criteria were extracted. Check the documents for a scoring table.</p>
+  {% endif %}
+</section>
+
+<h2>Requirements</h2>
+<p class="small muted">Every requirement is anchored to an exact quote in the parsed documents. Expand a row to see the quote in context.</p>
+{% for g in groups %}
+<h3>{{ g.label }}</h3>
+<section class="panel">
+  {% for cat, items in g.categories %}
+  <h4 class="small muted">{{ cat.replace('_', ' ') }}</h4>
+  {% for r in items %}
+  <details>
+    <summary>
+      <strong>{{ r.req_id }}</strong>
+      <span class="pill s-{{ r.gap.status }}">{{ r.gap.status.replace('_', ' ') }}</span>
+      {% if r.weight %}<strong>{{ r.weight }}%</strong>{% endif %}
+      {{ r.context.quote }}
+      <span class="muted small">· {{ r.anchors[0].doc }} p.{{ r.anchors[0].page }}{% if r.anchors|length > 1 %} (+{{ r.anchors|length - 1 }} more){% endif %}</span>
+    </summary>
+    <blockquote>{{ r.context.before }} <mark>{{ r.context.quote }}</mark> {{ r.context.after }}</blockquote>
+    <p class="small">
+      {% if r.threshold %}<strong>Threshold:</strong> <code>{{ r.threshold | tojson }}</code><br>{% endif %}
+      <strong>Assessment:</strong> {{ r.gap.reason }}{% if r.gap.evidence %} <span class="muted">(evidence: <code>{{ r.gap.evidence }}</code>)</span>{% endif %}<br>
+      <span class="muted">Section: {{ r.section or '—' }} · extracted by {{ r.extracted_by }} · confidence {{ '%.2f'|format(r.confidence) }}
+      {% for a in r.anchors[1:] %} · also {{ a.doc }} p.{{ a.page }}{% endfor %}</span>
+    </p>
+  </details>
+  {% endfor %}
+  {% endfor %}
+</section>
+{% endfor %}
+
+<h2>Possibly missed ({{ p.possible_missed|length }})</h2>
+<section class="panel">
+  <p class="small muted">Sentences with obligation language ("must", "shall", "required", ...) that no extracted requirement covers. Review each one. Phrasings without such words cannot be caught by this sweep.</p>
+  {% if p.possible_missed %}
+  <table class="small">
+    {% for s in p.possible_missed %}<tr><td>{{ s.doc }} p.{{ s.page }}</td><td>{{ s.text | replace('\n', ' ') }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>None: every obligation sentence is covered by an anchored requirement.</p>{% endif %}
+  {% if p.buyer_side %}
+  <details><summary class="small">{{ p.buyer_side|length }} sentence(s) skipped as obligations on the buyer</summary>
+  <table class="small">{% for s in p.buyer_side %}<tr><td>{{ s.doc }} p.{{ s.page }}</td><td>{{ s.text | replace('\n', ' ') }}</td></tr>{% endfor %}</table>
+  </details>
+  {% endif %}
+</section>
+
+<h2>Extraction details</h2>
+<section class="panel small">
+  <table>
+    <tr><th>Documents</th><td>{% for doc in p.documents %}{{ doc.name }} ({{ doc.pages }} p){% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+    <tr><th>Candidates</th><td>{{ p.stats.candidates }} extracted; {{ p.stats.dropped_unanchored }} dropped because their quote could not be found verbatim; {{ p.stats.merged_duplicates }} merged as duplicates</td></tr>
+    {% if p.llm_usage %}<tr><th>LLM usage</th><td>{{ p.llm_usage.calls }} calls, {{ p.llm_usage.cache_hits }} cache hits, {{ p.llm_usage.input_tokens }} input / {{ p.llm_usage.output_tokens }} output tokens</td></tr>{% endif %}
+  </table>
+</section>
+{% endblock %}

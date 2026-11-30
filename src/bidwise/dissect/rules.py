@@ -60,6 +60,13 @@ CATEGORY_RULES: list[tuple[str, re.Pattern[str]]] = [
             r"turnover|financial standing|audited accounts|credit rating|balance sheet", re.I
         ),
     ),
+    (
+        "eligibility",
+        re.compile(
+            r"tax clearance|espd|exclusion|declaration|form of tender|collusion|conflict of interest|registered|regulation 57",
+            re.I,
+        ),
+    ),
     ("certification", re.compile(r"\biso\b|certif|accredit|cyber essentials", re.I)),
     (
         "staffing",
@@ -72,13 +79,6 @@ CATEGORY_RULES: list[tuple[str, re.Pattern[str]]] = [
         "experience_references",
         re.compile(
             r"reference|similar (?:nature|contracts|services|projects)|comparable|track record|case stud",
-            re.I,
-        ),
-    ),
-    (
-        "eligibility",
-        re.compile(
-            r"tax clearance|espd|exclusion|declaration|form of tender|collusion|conflict of interest|registered|regulation 57",
             re.I,
         ),
     ),
