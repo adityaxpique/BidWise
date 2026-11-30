@@ -1,0 +1,127 @@
+# Decisions
+
+Each entry records a design decision, the alternatives, and the trade-offs accepted.
+
+## D-001: Use only open-licensed data and public APIs
+- Milestone: M0
+- Context: Bidwise needs notices, awards and company data. Some portals (eTenders document
+  downloads, paid aggregators) require logins or have restrictive terms.
+- Options considered: scrape eTenders HTML behind login; buy a commercial tender feed; use only
+  open data (eTenders CSV, CRO, TED, UK Find a Tender) plus a user-supplied drop folder.
+- Decision: open data and public APIs only. Irish tender packs come from `data/manual/<id>/`,
+  which the user fills after logging in themselves.
+- Why (including trade-offs accepted): legal clarity (CC BY 4.0 / OGL) and reproducibility. We
+  accept that real Irish tender documents are not fetched automatically.
+- Revisit if: eTenders publishes an open documents API.
+
+## D-002: Discover data schemas at runtime, document what we observed
+- Milestone: M0 / M2
+- Context: Open-data CSV column names drift between quarterly releases; eForms XML is deep and
+  versioned.
+- Options considered: hard-code the schema from documentation; discover columns at runtime and
+  map them through a tolerant alias table.
+- Decision: loaders resolve columns through alias lists (case/space-insensitive) and the observed
+  schema is recorded with a retrieval date in `docs/data-sources.md`.
+- Why: survives renamed columns without code changes; the docs show exactly what was seen. Cost:
+  slightly more code than direct indexing.
+- Revisit if: a source publishes a stable, versioned schema.
+
+## D-003: TED eForms award/selection criteria are the extraction answer key
+- Milestone: M0 / M3 / M10
+- Context: There is no labelled corpus of tender requirements.
+- Options considered: hand-label only; use TED eForms structured criteria (BT-539 type, BT-734
+  name, BT-541 weight; selection criteria BT-747/BT-750) as an external answer key.
+- Decision: parse eForms criteria into structured columns and compare document extraction against
+  them where the documents are available.
+- Why: a free, buyer-authored ground truth for award criteria and weights. Trade-off: it only
+  covers award/selection criteria, not every pass/fail requirement in the pack.
+- Revisit if: a hand-labelled gold set grows large enough to replace it.
+
+## D-004: Synthetic tender packs with a known answer key drive tests and the offline demo
+- Milestone: M0 / M5
+- Context: We must not commit real tender PDFs, yet tests need documents with known requirements.
+- Options considered: commit real packs (licence/size issues); use synthetic packs generated with
+  reportlab/python-docx from templates with varied phrasing.
+- Decision: `bidwise synth tender --seed N` generates PDF+DOCX packs and `answer_key.json`.
+- Why: deterministic, redistributable, and lets us bury requirements deliberately. Trade-off: the
+  synthetic language is narrower than real tenders, so synthetic recall overstates real recall;
+  phrasing is varied per seed to limit overfitting and this is stated in the README.
+- Revisit if: hand-labelled real-document gold is available.
+
+## D-005: Every requirement must carry a verified quote anchor
+- Milestone: M0 / M6
+- Context: Bid teams need to trust that a requirement actually appears in the documents.
+- Options considered: trust extractor output; verify that each quote is an exact substring of the
+  parsed page text (after whitespace normalisation, mapped back to original offsets).
+- Decision: no anchor, no requirement. Unverifiable quotes are dropped and counted.
+- Why: eliminates hallucinated requirements from the LLM path and gives page-precise links.
+  Trade-off: an LLM paraphrase that is *right* but not verbatim is lost (counted in metrics).
+- Revisit if: drop counts are high on real documents; consider fuzzy anchoring with a review flag.
+
+## D-006: A coverage sweep backs up extraction
+- Milestone: M0 / M6
+- Context: "Never miss a requirement" matters more than precision for pass/fail items.
+- Options considered: trust the extractor; sweep every modal/obligation sentence and list the ones
+  no anchored requirement overlaps.
+- Decision: sweep runs after extraction; uncovered sentences are listed as `possible_missed` and a
+  coverage % is reported.
+- Why: cheap, extractor-agnostic safety net. Trade-off: the list includes noise the user must skim.
+- Revisit if: the possible-missed list is routinely long and low-value.
+
+## D-007: Rules-based extraction is the offline default and baseline; LLM is optional
+- Milestone: M0 / M6 / M7
+- Context: Everything must work without an API key; we also want to measure the LLM's value.
+- Options considered: LLM only; rules only; rules default with an `--mode llm` switch.
+- Decision: rules are the default and baseline; LLM mode uses the same anchoring/sweep/merge.
+- Why: zero cost, deterministic tests, and a fair baseline for the rules vs LLM comparison.
+- Revisit if: LLM recall is far higher and costs are acceptable.
+
+## D-008: Threshold checks are deterministic
+- Milestone: M0 / M8
+- Context: Turnover, insurance, certifications and reference counts decide pass/fail.
+- Options considered: LLM judgement; deterministic comparison of structured thresholds against
+  profile fields.
+- Decision: structured thresholds are compared in code; LLM/Fake judgement only for the rest, and
+  they default to `needs_evidence`/`unknown`. Never `met` without a profile field to point at.
+- Why: auditable, testable, and wrong answers here cost bids. Trade-off: unstructured requirements
+  get conservative statuses.
+- Revisit if: never for thresholds.
+
+## D-009: Outlines never invent company facts
+- Milestone: M0 / M8
+- Context: Draft text that invents experience or certifications could disqualify a bid.
+- Options considered: free LLM drafting; templated outlines that only cite profile fields, with
+  `[EVIDENCE NEEDED: …]` placeholders.
+- Decision: templated outlines; a test scans the outline for numbers and claims absent from the
+  profile and tender.
+- Why: safety over prose quality. Trade-off: outlines are skeletal.
+- Revisit if: a contract test (Pledge-style) can verify LLM drafts.
+
+## D-010: Tributary for record matching, with a same-interface fallback
+- Milestone: M0 / M9
+- Context: Award supplier names must be matched to the CRO register.
+- Options considered: write matching inline; depend on Tributary (companion library); fallback to
+  rapidfuzz if Tributary can't be installed.
+- Decision: `uv add tributary @ git+https://github.com/<owner>/tributary` (worked). All calls go
+  through `bidwise.matching`, which falls back to `bidwise.matching.fallback` with the same
+  interface if the import fails.
+- Why: reuse a tested engine; the adapter keeps the swap to one line.
+- Revisit if: Tributary's public API changes incompatibly.
+
+## D-011: Never commit tender documents or full datasets
+- Milestone: M0
+- Context: Tender packs may carry copyright/terms; full datasets are large.
+- Decision: `data/` and `reports/` are gitignored; we commit scripts, notice IDs and small fixtures
+  (with `fixtures/ATTRIBUTION.md`) only.
+- Why: licence hygiene and repo size.
+- Revisit if: never.
+
+## D-012: No invented match labels
+- Milestone: M0 / M9
+- Context: There is no answer key for supplier → CRO matches.
+- Options considered: synthesise labels; label them ourselves automatically; ship a labelling tool
+  and a stratified sample, leave labelling to the owner.
+- Decision: generate `labels/matches_todo.jsonl` (stratified sample of 200 pairs) and report
+  "no labels yet" until labels exist; always report the unresolved rate.
+- Why: honest metrics. Trade-off: no matching precision/recall at first.
+- Revisit if: labels arrive.
