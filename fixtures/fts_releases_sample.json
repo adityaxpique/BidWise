@@ -1,0 +1,549 @@
+{
+ "uri": "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?limit=100&stages=tender&updatedTo=2026-11-30T02:17:36",
+ "version": "1.1",
+ "extensions": [
+  "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+  "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+  "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+  "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+  "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+  "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+  "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+  "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+  "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+ ],
+ "publishedDate": "2026-11-27T15:37:52Z",
+ "publisher": {
+  "name": "Cabinet Office",
+  "scheme": "GB-GOR",
+  "uid": "D2",
+  "uri": "https://www.gov.uk/government/organisations/cabinet-office"
+ },
+ "license": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+ "publicationPolicy": "https://www.gov.uk/government/publications/open-contracting",
+ "releases": [
+  {
+   "ocid": "ocds-h6vhtk-07c605",
+   "id": "112723-2026",
+   "date": "2026-11-27T15:37:52Z",
+   "tag": [
+    "tender"
+   ],
+   "description": "NOTE: To register your interest in this notice and obtain any additional information please visit the Public Contracts Scotland Web Site at https://www.publiccontractsscotland.gov.uk/Search/Search_Switch.aspx?ID=849193.\nThe buyer has indicated that it will accept electronic responses to this notice via the Postbox facility. A user guide is available at https://www.publiccontractsscotland.gov.uk/sitehelp/help_guides.aspx.\nSuppliers are advised to allow adequate time for uploading documents and to dispatch the electronic response well in advance of the closing time to avoid any last minute problems.\nThe Contracting Authority does not intend to include a sub-contract clause as part of community benefits (as per Section 25 of the Procurement Reform (Scotland) Act 2014) in this contract for the following reason:\nSubject to future agreement.\nCommunity benefits are included in this requirement. For more information see: https://www.gov.scot/policies/public-sector-procurement/community-benefits-in-procurement/\nA summary of the expected community benefits has been provided as follows:\nAs per future contract documentation.\n(SC Ref:849193)\nDownload the ESPD document here: https://www.publiccontractsscotland.gov.uk/ESPD/ESPD_Download.aspx?id=849193",
+   "initiationType": "tender",
+   "tender": {
+    "id": "ocds-h6vhtk-07c605",
+    "legalBasis": {
+     "id": "32014L0024",
+     "scheme": "CELEX"
+    },
+    "title": "Strategic Development and Investment Partner Opportunity, Shawfield, Glasgow",
+    "status": "active",
+    "classification": {
+     "scheme": "CPV",
+     "id": "70112000",
+     "description": "Development of non-residential real estate"
+    },
+    "mainProcurementCategory": "services",
+    "description": "Strategic Development and Investment Partner Opportunity",
+    "value": {
+     "amount": 50000000,
+     "currency": "GBP"
+    },
+    "lots": [
+     {
+      "id": "1",
+      "description": "Clyde Gateway is seeking a Strategic Investment and Development partner to fund and deliver the key buildings and infrastructure at Innovation Shawfield which comprises up to 215,000 sq.ft of advanced manufacturing, industrial and mid-tech space.",
+      "contractPeriod": {
+       "durationInDays": 1080
+      },
+      "hasRenewal": true,
+      "renewal": {
+       "description": "By future agreement."
+      },
+      "secondStage": {
+       "minimumCandidates": 3
+      },
+      "submissionTerms": {
+       "variantPolicy": "notAllowed"
+      },
+      "hasOptions": false,
+      "status": "active"
+     }
+    ],
+    "items": [
+     {
+      "id": "1",
+      "additionalClassifications": [
+       {
+        "scheme": "CPV",
+        "id": "70112000",
+        "description": "Development of non-residential real estate"
+       }
+      ],
+      "deliveryAddresses": [
+       {
+        "region": "UKM95"
+       }
+      ],
+      "relatedLot": "1"
+     }
+    ],
+    "submissionMethod": [
+     "electronicSubmission"
+    ],
+    "submissionMethodDetails": "http://www.publiccontractsscotland.gov.uk",
+    "documents": [
+     {
+      "documentType": "economicSelectionCriteria",
+      "id": "economic"
+     },
+     {
+      "documentType": "technicalSelectionCriteria",
+      "id": "technical"
+     }
+    ],
+    "selectionCriteria": {
+     "criteria": [
+      {
+       "type": "technical",
+       "description": "Execution of the service is reserved to a particular profession"
+      }
+     ]
+    },
+    "otherRequirements": {
+     "requiresStaffNamesAndQualifications": true
+    },
+    "procurementMethod": "selective",
+    "procurementMethodDetails": "Competitive procedure with negotiation",
+    "secondStage": {
+     "successiveReduction": true,
+     "noNegotiationNecessary": true,
+     "invitationDate": "2027-03-31T00:00:00+01:00"
+    },
+    "coveredBy": [
+     "GPA"
+    ],
+    "tenderPeriod": {
+     "endDate": "2027-01-08T12:00:00Z"
+    },
+    "submissionTerms": {
+     "languages": [
+      "en"
+     ],
+     "bidValidityPeriod": {
+      "durationInDays": 90
+     }
+    },
+    "hasRecurrence": false
+   },
+   "parties": [
+    {
+     "name": "Clyde Gateway Developments Limited",
+     "id": "GB-FTS-188663",
+     "identifier": {
+      "legalName": "Clyde Gateway Developments Limited"
+     },
+     "address": {
+      "streetAddress": "Olympia, 2nd Floor, 14 Orr Street",
+      "locality": "Glasgow",
+      "region": "UKM82",
+      "postalCode": "G40 2AJ",
+      "countryName": "United Kingdom"
+     },
+     "contactPoint": {
+      "email": "simon.young@clydegateway.com",
+      "url": "http://www.publiccontractsscotland.gov.uk"
+     },
+     "roles": [
+      "buyer"
+     ],
+     "details": {
+      "url": "http://www.clydegateway.com",
+      "buyerProfile": "https://www.publiccontractsscotland.gov.uk/search/Search_AuthProfile.aspx?ID=AA11703",
+      "classifications": [
+       {
+        "scheme": "TED_CA_TYPE",
+        "id": "BODY_PUBLIC",
+        "description": "Body governed by public law"
+       },
+       {
+        "scheme": "COFOG",
+        "description": "Regeneration"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Glasgow Sheriff Court",
+     "id": "GB-FTS-220",
+     "identifier": {
+      "legalName": "Glasgow Sheriff Court"
+     },
+     "address": {
+      "locality": "Glasgow",
+      "countryName": "United Kingdom"
+     },
+     "roles": [
+      "reviewBody"
+     ]
+    }
+   ],
+   "buyer": {
+    "id": "GB-FTS-188663",
+    "name": "Clyde Gateway Developments Limited"
+   },
+   "links": [
+    {
+     "rel": "canonical",
+     "href": "https://api.publiccontractsscotland.gov.uk/v1/Notice?id=ocds-r6ebe6-0000849193"
+    }
+   ],
+   "language": "en"
+  },
+  {
+   "ocid": "ocds-h6vhtk-036be9",
+   "id": "112721-2026",
+   "date": "2026-11-27T15:36:04Z",
+   "tag": [
+    "tender"
+   ],
+   "description": "Tenders must be submitted electronically via the Public Contracts Scotland (PCS) Electronic Tender Post Box. Any response not submitted via the post box will not be considered. Any questions in relation to the tender must be raised via the 'Question & Answer' function of the PCS website.\nNOTE: To register your interest in this notice and obtain any additional information please visit the Public Contracts Scotland Web Site at https://www.publiccontractsscotland.gov.uk/Search/Search_Switch.aspx?ID=849634.\nThe buyer has indicated that it will accept electronic responses to this notice via the Postbox facility. A user guide is available at https://www.publiccontractsscotland.gov.uk/sitehelp/help_guides.aspx.\nSuppliers are advised to allow adequate time for uploading documents and to dispatch the electronic response well in advance of the closing time to avoid any last minute problems.\nCommunity benefits are included in this requirement. For more information see: https://www.gov.scot/policies/public-sector-procurement/community-benefits-in-procurement/\nA summary of the expected community benefits has been provided as follows:\nBidders are required to set out what specific, tangible, community benefits they will bring to the Inverclyde area in the event of a successful bid.  The response may address but is not limited to, targeted recruitment & training; equal opportunities; supply-chain initiatives; environmental initiatives (recycling), community consultation; contributions to education; the promotion of social enterprises; and resources for community initiatives. These benefits must be specific to this contract and not part of a wider Corporate Social Responsibility (CSR) programme. 5% of the total tender score will be allocated for this award criterion.\n(SC Ref:849634)\nDownload the ESPD document here: https://www.publiccontractsscotland.gov.uk/ESPD/ESPD_Download.aspx?id=849634",
+   "initiationType": "tender",
+   "tender": {
+    "id": "RCH698",
+    "legalBasis": {
+     "id": "32014L0024",
+     "scheme": "CELEX"
+    },
+    "title": "Water Quality Testing & Monitoring Services",
+    "status": "active",
+    "classification": {
+     "scheme": "CPV",
+     "id": "50514100",
+     "description": "Repair and maintenance services of tanks"
+    },
+    "mainProcurementCategory": "services",
+    "description": "River Clyde Homes are seeking to employ a suitably experienced and competent company to undertake Water Quality Testing & Monitoring Services to properties under its control.",
+    "lots": [
+     {
+      "id": "1",
+      "description": "River Clyde Homes are seeking to employ a suitably experienced and competent company to undertake Water Quality Testing & Monitoring Services to properties under our control. The scope of the works will include, but is not limited to:\nHot Water Services\nCold Water Services\nMicrobiological Testing\nRisk Assessments Additional information: Economic operators may be excluded from this competition if they are in any of the situations referred to in regulation 58 of the Public Contracts (Scotland) Regulations 2015.",
+      "awardCriteria": {
+       "criteria": [
+        {
+         "name": "Methodology & Approach",
+         "type": "quality",
+         "description": "20.00%"
+        },
+        {
+         "name": "Documentation",
+         "type": "quality",
+         "description": "20.00%"
+        },
+        {
+         "name": "Indicative Servicing Plan",
+         "type": "quality",
+         "description": "10.00%"
+        },
+        {
+         "name": "Community Benefits",
+         "type": "quality",
+         "description": "5.00%"
+        },
+        {
+         "name": "Fair Work First",
+         "type": "quality",
+         "description": "5.00%"
+        },
+        {
+         "type": "price",
+         "description": "40%"
+        }
+       ]
+      },
+      "contractPeriod": {
+       "durationInDays": 720
+      },
+      "hasRenewal": true,
+      "renewal": {
+       "description": "The contract will run for an initial 2-year period. RCH may wish, at its sole discretion, to extend any resultant agreement for a further 2, 12 month periods subject to the agreement of the successful bidder."
+      },
+      "submissionTerms": {
+       "variantPolicy": "notAllowed"
+      },
+      "hasOptions": false,
+      "status": "active"
+     }
+    ],
+    "items": [
+     {
+      "id": "1",
+      "additionalClassifications": [
+       {
+        "scheme": "CPV",
+        "id": "45232430",
+        "description": "Water-treatment work"
+       },
+       {
+        "scheme": "CPV",
+        "id": "90733000",
+        "description": "Services related to water pollution"
+       }
+      ],
+      "deliveryAddresses": [
+       {
+        "region": "UKM83"
+       }
+      ],
+      "deliveryLocation": {
+       "description": "Inverclyde"
+      },
+      "relatedLot": "1"
+     }
+    ],
+    "submissionMethod": [
+     "electronicSubmission"
+    ],
+    "submissionMethodDetails": "https://www.publiccontractsscotland.gov.uk",
+    "documents": [
+     {
+      "documentType": "economicSelectionCriteria",
+      "id": "economic"
+     },
+     {
+      "documentType": "technicalSelectionCriteria",
+      "id": "technical"
+     }
+    ],
+    "contractTerms": {
+     "performanceTerms": "The contract will be subject to formal Key Performance Indicators which are detailed within the attached tender document.",
+     "hasElectronicOrdering": true,
+     "electronicInvoicingPolicy": "allowed",
+     "hasElectronicPayment": true
+    },
+    "otherRequirements": {
+     "requiresStaffNamesAndQualifications": true
+    },
+    "procurementMethod": "open",
+    "procurementMethodDetails": "Open procedure",
+    "coveredBy": [
+     "GPA"
+    ],
+    "tenderPeriod": {
+     "endDate": "2027-01-08T12:00:00Z"
+    },
+    "submissionTerms": {
+     "languages": [
+      "en"
+     ],
+     "bidValidityPeriod": {
+      "durationInDays": 90
+     }
+    },
+    "awardPeriod": {
+     "startDate": "2027-01-08T12:00:00Z"
+    },
+    "bidOpening": {
+     "date": "2027-01-08T12:00:00Z"
+    },
+    "hasRecurrence": true,
+    "recurrence": {
+     "description": "November 2030"
+    }
+   },
+   "parties": [
+    {
+     "name": "River Clyde Homes",
+     "id": "GB-FTS-5527",
+     "identifier": {
+      "legalName": "River Clyde Homes"
+     },
+     "address": {
+      "streetAddress": "Clyde View, 22 Pottery Street",
+      "locality": "Greenock",
+      "region": "UKM83",
+      "postalCode": "PA15 2UZ",
+      "countryName": "United Kingdom"
+     },
+     "contactPoint": {
+      "telephone": "+44 8000132196",
+      "email": "procurement@riverclydehomes.org.uk",
+      "url": "https://www.publiccontractsscotland.gov.uk"
+     },
+     "roles": [
+      "buyer"
+     ],
+     "details": {
+      "url": "http://riverclydehomes.org.uk",
+      "buyerProfile": "http://www.publiccontractsscotland.gov.uk/search/Search_AuthProfile.aspx?ID=AA12102",
+      "classifications": [
+       {
+        "scheme": "TED_CA_TYPE",
+        "id": "BODY_PUBLIC",
+        "description": "Body governed by public law"
+       },
+       {
+        "scheme": "COFOG",
+        "id": "06",
+        "description": "Housing and community amenities"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Greenock Sheriff Court House,",
+     "id": "GB-FTS-64465",
+     "identifier": {
+      "legalName": "Greenock Sheriff Court House,"
+     },
+     "address": {
+      "streetAddress": "1 Nelson St, Greenock",
+      "locality": "Greenock",
+      "postalCode": "PA15 1TP",
+      "countryName": "United Kingdom"
+     },
+     "roles": [
+      "reviewBody"
+     ],
+     "details": {
+      "url": "http://riverclydehomes.org.uk"
+     }
+    }
+   ],
+   "buyer": {
+    "id": "GB-FTS-5527",
+    "name": "River Clyde Homes"
+   },
+   "links": [
+    {
+     "rel": "canonical",
+     "href": "https://api.publiccontractsscotland.gov.uk/v1/Notice?id=ocds-r6ebe6-0000849634"
+    }
+   ],
+   "language": "en"
+  },
+  {
+   "ocid": "ocds-h6vhtk-07c5de",
+   "id": "112652-2026",
+   "date": "2026-11-27T14:21:29Z",
+   "tag": [
+    "planning",
+    "tender"
+   ],
+   "initiationType": "tender",
+   "tender": {
+    "id": "DN837310",
+    "legalBasis": {
+     "id": "32014L0024",
+     "scheme": "CELEX"
+    },
+    "title": "Provision, Servicing and Maintenance of Portable Toilet Facilities at Bristol City Council Meanwhile Sites",
+    "status": "active",
+    "classification": {
+     "scheme": "CPV",
+     "id": "44211100",
+     "description": "Modular and portable buildings"
+    },
+    "mainProcurementCategory": "goods",
+    "description": "Bristol City Council would like to engage with the market regarding the provision of portable toilet facilities at temporary meanwhile sites. We are seeking feedback from suppliers on their ability to deliver the proposed service, the commercial viability of the requirement and any suggestions that could help shape a future procurement exercise.",
+    "value": {
+     "amount": 140000,
+     "currency": "GBP"
+    },
+    "lots": [
+     {
+      "id": "1",
+      "description": "DN837310  Provision, Servicing and Maintenance of Portable Toilet Facilities at Bristol City Council Meanwhile Sites. Submit Questionnaire here - https://procontract.due-north.com/Advert/Index?advertId=959eea69-6cea-f111-8142-6045bdf14b1f",
+      "status": "active"
+     }
+    ],
+    "items": [
+     {
+      "id": "1",
+      "deliveryAddresses": [
+       {
+        "region": "UKK11"
+       }
+      ],
+      "relatedLot": "1"
+     }
+    ],
+    "submissionMethod": [
+     "electronicSubmission"
+    ],
+    "submissionMethodDetails": "https://procontract.due-north.com/Advert/Index?advertId=959eea69-6cea-f111-8142-6045bdf14b1f",
+    "procurementMethod": "selective",
+    "procurementMethodDetails": "Competitive procedure with negotiation",
+    "tenderPeriod": {
+     "endDate": "2026-12-14T12:00:00Z"
+    },
+    "submissionTerms": {
+     "languages": [
+      "en"
+     ]
+    }
+   },
+   "parties": [
+    {
+     "name": "Bristol City Council",
+     "id": "GB-FTS-4844",
+     "identifier": {
+      "legalName": "Bristol City Council"
+     },
+     "address": {
+      "streetAddress": "City Hall, College Green",
+      "locality": "Bristol",
+      "region": "UKK11",
+      "postalCode": "BS1 5TR",
+      "countryName": "United Kingdom"
+     },
+     "contactPoint": {
+      "name": "MS Scarlett Warburton - Smith",
+      "telephone": "+44 0",
+      "email": "Scarlett.Warburton-Smith@bristol.gov.uk",
+      "url": "https://procontract.due-north.com/Advert/Index?advertId=959eea69-6cea-f111-8142-6045bdf14b1f"
+     },
+     "roles": [
+      "buyer"
+     ],
+     "details": {
+      "url": "https://www.bristol.gov.uk/",
+      "buyerProfile": "https://www.bristol.gov.uk/",
+      "classifications": [
+       {
+        "scheme": "TED_CA_TYPE",
+        "id": "REGIONAL_AUTHORITY",
+        "description": "Regional or local authority"
+       },
+       {
+        "scheme": "COFOG",
+        "id": "01",
+        "description": "General public services"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Bristol City Council",
+     "id": "GB-FTS-10060",
+     "identifier": {
+      "legalName": "Bristol City Council"
+     },
+     "address": {
+      "locality": "Bristol",
+      "countryName": "United Kingdom"
+     },
+     "roles": [
+      "reviewBody"
+     ]
+    }
+   ],
+   "buyer": {
+    "id": "GB-FTS-4844",
+    "name": "Bristol City Council"
+   },
+   "language": "en"
+  }
+ ]
+}

@@ -4,3 +4,4 @@
 *.pdf binary
 *.docx binary
 *.zip binary
+fixtures/etenders_sample.csv -text
