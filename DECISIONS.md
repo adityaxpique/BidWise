@@ -125,3 +125,47 @@ Each entry records a design decision, the alternatives, and the trade-offs accep
   "no labels yet" until labels exist; always report the unresolved rate.
 - Why: honest metrics. Trade-off: no matching precision/recall at first.
 - Revisit if: labels arrive.
+
+## D-013: Resolve the eTenders CSV URL through CKAN at runtime
+- Milestone: M2
+- Context: The download URL in the brief (`.../c41c3a86/...`) had already changed to `.../edf2df28/...`.
+- Options considered: hard-code the new URL; read the resource URL from the data.gov.ie CKAN API.
+- Decision: `package_show` on data.gov.ie gives the current CSV URL; the last known URL is a fallback.
+- Why: survives quarterly re-uploads. Cost: one extra (cached) request.
+- Revisit if: data.gov.ie changes the dataset slug.
+
+## D-014: Multi-supplier awards get no per-supplier value
+- Milestone: M3
+- Context: eTenders lists framework suppliers `|`-separated in one row (or one row per supplier),
+  with `Sum of Awarded Value` being the framework total repeated on each.
+- Options considered: repeat the total per supplier (inflates totals N-fold); divide equally
+  (invents a split); store no value per supplier.
+- Decision: split suppliers, keep the award rows, set `value=None` when a notice has more than one
+  supplier. Same rule for TED tendering parties with several members.
+- Why: totals and value distributions stay honest; frameworks still count for win counts and
+  incumbency. Trade-off: framework spend is missing from value charts (stated in market report).
+- Revisit if: per-supplier call-off values become available.
+
+## D-015: No company size band from CRO open data
+- Milestone: M2
+- Context: The CRO "financial statements" CSVs contain filing metadata only (no turnover,
+  balance sheet or employee numbers).
+- Options considered: scrape the filed PDFs; infer size from company type; report size only where
+  another source states it.
+- Decision: store the years each company filed accounts (`accounts_filed`), use TED's
+  `CompanySizeCode` and eTenders' SME counts where present, and show "n/a" otherwise.
+- Why: open data only, no invented size bands.
+- Revisit if: CRO publishes iXBRL figures as open data.
+
+## D-016: FTS attachments are discovered generically; none observed in practice
+- Milestone: M2 / M3
+- Context: The brief expected some FTS OCDS records to link downloadable tender documents.
+  700 releases (2023, 2025, 2026) contained zero document URLs; documents sit on buyer portals.
+- Options considered: scrape buyer portals (often behind registration); keep generic discovery
+  and rely on the manual drop folder plus synthetic packs.
+- Decision: `attachment_urls()` scans tender/lot/award `documents[].url`; `fetch-docs` downloads
+  only direct document links. The document pipeline is demonstrated on synthetic packs and the
+  manual drop folder.
+- Why: respects access controls. Trade-off: the TED answer-key evaluation on real documents
+  depends on the owner dropping packs into `data/manual/`.
+- Revisit if: FTS starts publishing document URLs (Procurement Act notices may).
