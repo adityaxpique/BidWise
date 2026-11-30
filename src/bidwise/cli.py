@@ -454,6 +454,34 @@ def demo(kind: str = typer.Argument("offline", help="offline | live | llm")) -> 
     console.print("\n[bold green]Done.[/] Open reports/ to see the HTML reports.")
 
 
+@app.command()
+def diff(
+    old_folder: Path = typer.Argument(..., help="Earlier version of the tender pack."),
+    new_folder: Path = typer.Argument(..., help="Later version (e.g. after an addendum)."),
+    mode: str = typer.Option("rules", help="rules | llm"),
+) -> None:
+    """What changed between two versions of a tender pack: added, removed, changed requirements."""
+    from bidwise.config import load_settings
+    from bidwise.dissect.diff import diff_requirements
+    from bidwise.dissect.pipeline import dissect
+
+    settings = load_settings()
+    old = dissect(old_folder, mode=mode, settings=settings).requirements
+    new = dissect(new_folder, mode=mode, settings=settings).requirements
+    d = diff_requirements(old, new)
+    colours = {"added": "green", "removed": "red", "changed": "yellow"}
+    for kind in ("changed", "added", "removed"):
+        for c in d.of(kind):
+            r = c.new or c.old
+            quote = " ".join(r.anchors[0].quote.split())
+            extra = f"  [dim]{c.detail}[/]" if c.detail else ""
+            console.print(f"[{colours[kind]}]{kind:8}[/] {r.kind:15} {quote[:110]}{extra}")
+    console.print(
+        f"{len(d.of('changed'))} changed, {len(d.of('added'))} added, "
+        f"{len(d.of('removed'))} removed, {d.unchanged} unchanged"
+    )
+
+
 @synth_app.command("tender")
 def synth_tender(
     seed: int = typer.Option(1),
