@@ -283,6 +283,69 @@ def report(
         webbrowser.open(out.resolve().as_uri())
 
 
+@app.command()
+def market(
+    cpv: str | None = typer.Option(None, help="CPV code; matches on its significant prefix."),
+    buyer: str | None = typer.Option(None),
+    since: int | None = typer.Option(None, help="Award year from."),
+    out: Path = typer.Option(Path("reports/market.html")),
+    todo_size: int = typer.Option(200, help="Size of the stratified labelling sample."),
+    db: Path = DB_OPTION,
+) -> None:
+    """Who wins what: buyers, winners (resolved to CRO via Tributary), values, incumbency."""
+    from bidwise.evaluate.label import TODO, stratified_sample, write_todo
+    from bidwise.market import resolve
+    from bidwise.market.intel import VALUE_BINS, build_intel
+    from bidwise.matching import BACKEND
+    from bidwise.report.html import render
+
+    store = Store(db)
+    resolutions = resolve.resolve_suppliers(store)
+    resolve.save(store, resolutions)
+    intel = build_intel(store, resolutions, cpv=cpv, buyer=buyer, since=since)
+    render("market.html", out, m=intel, bins=VALUE_BINS, backend=BACKEND)
+    if not TODO.exists():
+        write_todo(stratified_sample(resolutions, todo_size))
+        console.print(f"Wrote labelling sample: {TODO}")
+    rate = f"{intel.unresolved_rate:.0%}" if intel.unresolved_rate is not None else "n/a"
+    console.print(
+        f"{intel.awards} awards, {intel.suppliers} suppliers, unresolved {rate} (matcher: {BACKEND})"
+    )
+    for w in intel.top_winners[:5]:
+        console.print(f"  {w.wins:>3} wins  {w.name}  ->  {w.company_name or 'unresolved'}")
+    console.print(f"Report: {out}")
+
+
+label_app = typer.Typer(help="Hand-label data for evaluation.", no_args_is_help=True)
+app.add_typer(label_app, name="label")
+
+
+@label_app.command("matches")
+def label_matches_cmd(db: Path = DB_OPTION) -> None:
+    """Review supplier → CRO candidates (labels/matches_todo.jsonl → labels/matches.jsonl)."""
+    from bidwise.evaluate.label import TODO, label_matches, stratified_sample, write_todo
+    from bidwise.market import resolve
+
+    if not TODO.exists():
+        write_todo(stratified_sample(resolve.load(Store(db))))
+    n = label_matches(console=console)
+    console.print(f"Labelled {n} pair(s).")
+
+
+@label_app.command("requirements")
+def label_requirements_cmd(
+    tender_folder: Path,
+    all_sentences: bool = typer.Option(
+        False, "--all", help="Label every sentence, not just likely ones."
+    ),
+) -> None:
+    """Label gold requirements for a tender (labels/gold/<folder>.jsonl)."""
+    from bidwise.evaluate.label import label_requirements
+
+    n = label_requirements(tender_folder, console=console, all_sentences=all_sentences)
+    console.print(f"Labelled {n} sentence(s).")
+
+
 @synth_app.command("tender")
 def synth_tender(
     seed: int = typer.Option(1),

@@ -249,3 +249,20 @@ Each entry records a design decision, the alternatives, and the trade-offs accep
 - Why: turns the guarantee into a regression test. Trade-off: it can't judge paraphrased claims
   without numbers; the outline therefore never paraphrases company facts.
 - Revisit if: LLM drafting is added (then run the same scanner as a contract test).
+
+## D-023: Supplier matching uses Tributary's org_name comparator with weighted scoring
+- Milestone: M9
+- Context: One field (the organisation name) is all award data reliably offers; Fellegi-Sunter
+  needs several fields to learn m/u probabilities.
+- Options considered: Fellegi-Sunter on name only; weighted similarity on `org_name`; add address
+  (eTenders has none).
+- Decision: `method="weighted"`, upper 0.92 (match), lower 0.80 (possible); reference rows are
+  pre-filtered to companies sharing a name token with some supplier; ties prefer an active
+  ("Normal") company. TED winners' `CompanyID` is used directly when it is a CRO number. Names are
+  cleaned of publication noise (`_17679`, "(Primary Account)") and split into members only when a
+  consortium/JV signal is present.
+- Why: explainable, fast on the full register. Trade-off: without labels the thresholds are
+  untuned; precision and recall are unknown until the owner labels `labels/matches_todo.jsonl`.
+  The fixture CRO sample was built to include likely matches, so fixture match rates overstate
+  real ones.
+- Revisit if: labels show many errors near the thresholds (then tune, or use method="lr").

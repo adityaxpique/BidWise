@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Bidwise · Market intelligence{% endblock %}
+{% block body %}
+<header class="top">
+  <h1>Market intelligence</h1>
+  <div class="meta">{% if m.filters %}{% for k, v in m.filters.items() %}{{ k }}: {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}{% else %}all awards{% endif %}<br>matcher: {{ backend }}</div>
+</header>
+
+<div class="grid">
+  <div class="stat"><div class="k">Awards</div><div class="v">{{ m.awards }}</div></div>
+  <div class="stat"><div class="k">Awarded value (where stated)</div><div class="v">{{ m.total_value|money }}</div></div>
+  <div class="stat"><div class="k">Distinct suppliers</div><div class="v">{{ m.suppliers }}</div></div>
+  <div class="stat"><div class="k">SME share of awards</div><div class="v">{{ '%.0f%%'|format(m.sme_share * 100) if m.sme_share is not none else '—' }}</div></div>
+  <div class="stat"><div class="k">Unresolved suppliers</div><div class="v">{{ '%.0f%%'|format(m.unresolved_rate * 100) if m.unresolved_rate is not none else '—' }}</div></div>
+</div>
+<p class="small muted">Values: {{ m.valued_awards }} of {{ m.awards }} awards state a value. Multi-supplier framework awards carry no per-supplier value, so value totals understate framework spend. SME share is based on {{ m.sme_known }} awards where the source records it.</p>
+
+<h2>Top buyers</h2>
+<section class="panel">
+  {% set buyer_items = [] %}{% for b in m.top_buyers %}{% set _ = buyer_items.append((b[0], b[1])) %}{% endfor %}
+  {{ svg.hbar(buyer_items, unit=" awards") | safe }}
+  <table class="small"><thead><tr><th>Buyer</th><th class="num">Awards</th><th class="num">Value</th></tr></thead>
+  {% for b in m.top_buyers %}<tr><td>{{ b[0] }}</td><td class="num">{{ b[1] }}</td><td class="num">{{ b[2]|money }}</td></tr>{% endfor %}
+  </table>
+</section>
+
+<h2>Top winners</h2>
+<section class="panel">
+  <table class="small">
+    <thead><tr><th>Supplier (as published)</th><th class="num">Wins</th><th class="num">Value</th><th class="num">Buyers</th><th>CRO company</th><th class="num">Incorporated</th><th>Status</th><th>Size</th></tr></thead>
+    {% for w in m.top_winners %}
+    <tr>
+      <td>{{ w.name }}</td><td class="num">{{ w.wins }}</td><td class="num">{{ w.value|money }}</td><td class="num">{{ w.buyers }}</td>
+      <td>{% if w.company_num %}{{ w.company_name }} <span class="muted">({{ w.company_num }}{% if w.decision != 'match' %}, {{ w.decision }}{% endif %})</span>{% else %}<span class="muted">unresolved</span>{% endif %}</td>
+      <td class="num">{{ w.incorporated or '—' }}</td><td>{{ w.status or '—' }}</td><td>{{ w.size }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="small muted">Supplier names are matched to the CRO register with Tributary (normalised organisation names: legal suffixes, t/a, fadas, "&"). Match accuracy is not yet measured: it needs the hand-labelled pairs in <code>labels/</code> (run <code>bidwise label matches</code>). Size comes from the award notices (TED company size, eTenders SME counts); CRO open data has no size figures.</p>
+</section>
+
+<h2>Award values</h2>
+<section class="panel">
+  {{ svg.histogram(m.values, bins) | safe }}
+</section>
+
+<h2>Incumbency signals</h2>
+<section class="panel">
+  <p class="small muted">Buyers with at least three awards in this selection, sorted by how concentrated their awards are.</p>
+  <table class="small">
+    <thead><tr><th>Buyer</th><th class="num">Awards</th><th>Most frequent supplier</th><th class="num">Share</th><th>Repeat winners</th></tr></thead>
+    {% for i in m.incumbency %}
+    <tr><td>{{ i.buyer }}</td><td class="num">{{ i.awards }}</td><td>{{ i.top_supplier }}</td><td class="num">{{ '%.0f%%'|format(i.top_share * 100) }}</td>
+      <td>{% for name, n in i.repeat_winners[:4] %}{{ name }} ×{{ n }}{% if not loop.last %}; {% endif %}{% else %}<span class="muted">none</span>{% endfor %}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No buyer has three or more awards in this selection.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<h2>Supplier resolution</h2>
+<section class="panel small">
+  {% for k, v in m.resolution_counts|dictsort %}<span class="pill s-{{ {'match': 'met', 'possible': 'needs_evidence', 'no_match': 'gap'}[k] }}">{{ k }} {{ v }}</span> {% endfor %}
+  <p class="muted">"possible" matches are queued for review in <code>labels/matches_todo.jsonl</code>.</p>
+</section>
+{% endblock %}
