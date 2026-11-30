@@ -346,6 +346,91 @@ def label_requirements_cmd(
     console.print(f"Labelled {n} sentence(s).")
 
 
+eval_app = typer.Typer(help="Measure extraction and matching quality.", no_args_is_help=True)
+app.add_typer(eval_app, name="evaluate")
+
+
+@eval_app.command("synthetic")
+def evaluate_synthetic(
+    packs: int = typer.Option(20, help="Number of synthetic packs (seeds 1..N)."),
+    llm: bool = typer.Option(
+        False, "--llm", help="Also run LLM mode (Anthropic if keyed, else FakeLLM)."
+    ),
+) -> None:
+    """Precision/recall vs synthetic answer keys, by kind, category and phrasing pool."""
+    from bidwise.config import load_settings
+    from bidwise.evaluate.run import run_synthetic, synthetic_markdown
+    from bidwise.llm import get_llm
+
+    settings = load_settings()
+    model = get_llm("auto", max_calls=settings.llm_max_calls * packs) if llm else None
+    report = run_synthetic(
+        list(range(1, packs + 1)), model, settings.llm_extract_model, settings.llm_fast_model
+    )
+    console.print(synthetic_markdown(report))
+    for mode, summary in report.items():
+        console.print(f"[bold]{mode}[/] recall by category: {summary['recall_by_category']}")
+        if "cost" in summary:
+            console.print(f"[bold]{mode}[/] cost: {summary['cost']}")
+    console.print("Wrote reports/evaluation/synthetic.json")
+
+
+@eval_app.command("ted")
+def evaluate_ted_cmd(mode: str = typer.Option("rules"), db: Path = DB_OPTION) -> None:
+    """Extracted award criteria vs TED eForms criteria, for notices whose documents you have."""
+    from bidwise.evaluate.run import write
+    from bidwise.evaluate.vs_ted import evaluate_ted
+
+    summary = evaluate_ted(Store(db), mode=mode)
+    write("ted", summary)
+    console.print_json(data=summary)
+
+
+@eval_app.command("gold")
+def evaluate_gold_cmd(mode: str = typer.Option("rules")) -> None:
+    """Precision/recall vs hand-labelled requirements (labels/gold/*.jsonl)."""
+    from bidwise.evaluate.label import GOLD_DIR
+    from bidwise.evaluate.run import write
+    from bidwise.evaluate.vs_gold import evaluate_gold
+
+    files = sorted(GOLD_DIR.glob("*.jsonl"))
+    if not files:
+        console.print("No gold labels yet. Run `bidwise label requirements <tender-folder>` first.")
+        write("gold", {"status": "no gold labels yet"})
+        return
+    results = []
+    for f in files:
+        folder = next(
+            (
+                r / f.stem
+                for r in (Path("data/manual"), Path("data/synthetic"), Path("data/docs"))
+                if (r / f.stem).exists()
+            ),
+            None,
+        )
+        results.append(
+            evaluate_gold(folder, mode=mode)
+            if folder
+            else {"tender": f.stem, "status": "documents not found"}
+        )
+    write("gold", {"results": results})
+    console.print_json(data=results)
+
+
+@eval_app.command("matching")
+def evaluate_matching_cmd(db: Path = DB_OPTION) -> None:
+    """Supplier→CRO precision/recall vs labels/matches.jsonl; unresolved rate always."""
+    from bidwise.evaluate.matching_eval import evaluate_matching
+    from bidwise.evaluate.run import write
+    from bidwise.market import resolve
+
+    store = Store(db)
+    resolutions = resolve.load(store) or resolve.resolve_suppliers(store)
+    summary = evaluate_matching(resolutions)
+    write("matching", summary)
+    console.print_json(data=summary)
+
+
 @synth_app.command("tender")
 def synth_tender(
     seed: int = typer.Option(1),
