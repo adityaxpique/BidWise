@@ -431,6 +431,26 @@ def evaluate_matching_cmd(db: Path = DB_OPTION) -> None:
     console.print_json(data=summary)
 
 
+@app.command()
+def demo(kind: str = typer.Argument("offline", help="offline | live | llm")) -> None:
+    """Run an end-to-end demo. offline: fixtures + synthetic packs, no key, no network."""
+    from bidwise import demo as demo_mod
+    from bidwise.llm.anthropic_client import has_api_key
+
+    if kind not in demo_mod.STEPS:
+        raise typer.BadParameter("choose offline, live or llm")
+    if kind == "llm" and not has_api_key():
+        console.print(
+            "[yellow]No ANTHROPIC_API_KEY: the LLM demo will use the deterministic FakeLLM.[/]"
+        )
+
+    def invoke(args: list[str]) -> None:
+        app(args, standalone_mode=False)
+
+    demo_mod.run(kind, invoke, lambda s: console.print(f"\n[bold cyan]{s}[/]"))
+    console.print("\n[bold green]Done.[/] Open reports/ to see the HTML reports.")
+
+
 @synth_app.command("tender")
 def synth_tender(
     seed: int = typer.Option(1),

@@ -13,6 +13,7 @@
 - [x] M8 Decide: deterministic gap analysis (turnover over N years, insurance by type, certifications, references in window, tax), bid/no-bid with fixability windows, weight-proportional outline with [EVIDENCE NEEDED] and a fact-scanner test, XLSX matrix, `bidwise analyse` + `bidwise report`
 - [x] M9 Matching adapter (Tributary from GitHub; same-interface fallback tested), supplier→CRO resolution (consortium split, CRO-number shortcut, noise cleanup), market intel + market.html, labelling TUIs, 200-pair stratified queue in labels/matches_todo.jsonl
 - [x] M10 Evaluation suite: `bidwise evaluate synthetic` (by kind, category, phrasing pool; rules vs LLM with cost), `ted` (eForms criteria recall + weight accuracy; needs documents in data/manual/<publication-number>/), `gold`, `matching` (no labels yet), coverage proxy
+- [x] M11 Reports (discover, bid pack, market; inline SVG, no JS/CDN), README, `bidwise demo offline|live|llm` (cross-platform; Makefile wraps it), end-to-end offline test with network blocked
 
 ## Notes
 
