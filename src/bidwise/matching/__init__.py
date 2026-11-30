@@ -28,7 +28,20 @@ def org_key(name: str | None) -> str:
     return parsed.registered if parsed else ""
 
 
+def same_org(a: str | None, b: str | None, threshold: float = 92.0) -> bool:
+    """Loose equality for buyer names: 'Health Service Executive (HSE)' ~ 'Health Service Executive'."""
+    from rapidfuzz import fuzz
+
+    ka, kb = org_key(a), org_key(b)
+    if not ka or not kb:
+        return False
+    if ka == kb or ka.startswith(kb + " ") or kb.startswith(ka + " "):
+        return True
+    return fuzz.token_set_ratio(ka, kb) >= threshold and min(len(ka), len(kb)) >= 8
+
+
 __all__ = [
+    "same_org",
     "BACKEND",
     "FieldRule",
     "MatchConfig",

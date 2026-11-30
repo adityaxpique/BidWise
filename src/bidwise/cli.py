@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -14,7 +15,11 @@ from bidwise.ingest.store import DEFAULT_DB, Store
 app = typer.Typer(help="Bidwise: Irish public tender intelligence for SMEs.", no_args_is_help=True)
 ingest_app = typer.Typer(help="Load open data into the local SQLite store.", no_args_is_help=True)
 app.add_typer(ingest_app, name="ingest")
-console = Console()
+console = Console(width=None if sys.stdout.isatty() else 160)
+
+for _stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 DB_OPTION = typer.Option(DEFAULT_DB, "--db", help="SQLite database path.")
 
@@ -133,6 +138,93 @@ def fetch_docs(notice_id: str, db: Path = DB_OPTION) -> None:
         raise typer.Exit(1)
     paths = fts.download_documents(_client(), notice)
     console.print(f"Downloaded {len(paths)} file(s) to data/docs/{notice_id}/")
+
+
+# ---------------------------------------------------------------- init + discover
+
+EXAMPLE_PROFILE = Path(__file__).resolve().parents[2] / "examples" / "company_profile.yaml"
+
+
+@app.command()
+def init(force: bool = typer.Option(False, help="Overwrite existing files.")) -> None:
+    """Scaffold bidwise.yaml (settings) and company_profile.yaml (edit this for your firm)."""
+    from bidwise.config import DEFAULT_CONFIG_PATH, default_yaml
+
+    for path, content in [
+        (DEFAULT_CONFIG_PATH, default_yaml()),
+        (Path("company_profile.yaml"), _example_profile_text()),
+    ]:
+        if path.exists() and not force:
+            console.print(f"[yellow]exists, skipped:[/] {path}")
+            continue
+        path.write_text(content, encoding="utf-8")
+        console.print(f"[green]wrote[/] {path}")
+    for folder in ("data/manual", "reports", "labels/gold"):
+        Path(folder).mkdir(parents=True, exist_ok=True)
+
+
+def _example_profile_text() -> str:
+    if EXAMPLE_PROFILE.exists():
+        return EXAMPLE_PROFILE.read_text(encoding="utf-8")
+    return "name: Your Company Ltd\ncpv_interests: []\nkeywords: []\n"
+
+
+@app.command()
+def discover(
+    profile: Path = typer.Option(..., help="company_profile.yaml"),
+    open_only: bool = typer.Option(False, "--open-only", help="Only notices still open."),
+    top: int = typer.Option(20),
+    today: str | None = typer.Option(None, help="Override today's date (YYYY-MM-DD)."),
+    out: Path = typer.Option(Path("reports/discover.html")),
+    db: Path = DB_OPTION,
+) -> None:
+    """Rank notices against your profile with an explainable fit score."""
+    from rich.table import Table
+
+    from bidwise.config import load_settings
+    from bidwise.discover.fit import is_open, score_notices
+    from bidwise.profile.company import load_profile
+    from bidwise.report.html import render
+
+    prof = load_profile(profile)
+    settings = load_settings()
+    store = Store(db)
+    day = _since(today) or date.today()
+    notices = store.notices()
+    if open_only:
+        notices = [n for n in notices if is_open(n, day)]
+    results = score_notices(notices, prof, settings, awards=store.awards(), today=day)[:top]
+
+    table = Table(title=f"Top {len(results)} notices for {prof.name}", show_lines=False)
+    table.add_column("#", justify="right")
+    table.add_column("Fit", justify="right", style="bold")
+    table.add_column("Title", max_width=48, overflow="ellipsis", no_wrap=True)
+    table.add_column("Buyer", max_width=24, overflow="ellipsis", no_wrap=True)
+    table.add_column("Deadline", no_wrap=True)
+    for col in ("CPV", "KW", "Val", "Reg", "DL", "Buy"):
+        table.add_column(col, justify="right", no_wrap=True)
+    for i, r in enumerate(results, 1):
+        comps = [f"{c.score:.2f}" for c in r.components]
+        table.add_row(
+            str(i),
+            f"{r.total:.0f}",
+            ("! " if r.flags else "") + r.notice.title,
+            r.notice.buyer or "",
+            r.notice.deadline.strftime("%Y-%m-%d") if r.notice.deadline else "-",
+            *comps,
+        )
+    console.print(table)
+    weights = list(settings.fit_weights.model_dump().items())
+    render(
+        "discover.html",
+        out,
+        results=results,
+        profile=prof,
+        today=day,
+        open_only=open_only,
+        weights=weights,
+    )
+    console.print(f"Report: {out}")
 
 
 if __name__ == "__main__":

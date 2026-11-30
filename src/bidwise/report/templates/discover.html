@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Bidwise · Discover · {{ profile.name }}{% endblock %}
+{% block body %}
+<header class="top">
+  <h1>Tender shortlist for {{ profile.name }}</h1>
+  <div class="meta">{{ results|length }} notices ranked{% if open_only %} · open only{% endif %}<br>as of {{ today }}</div>
+</header>
+
+<section class="panel small">
+  <strong>How the fit score works.</strong> Each notice gets six component scores between 0 and 1,
+  combined with these weights:
+  {% for c in weights %}<code>{{ c[0] }} {{ '%.0f'|format(c[1] * 100) }}%</code>{% if not loop.last %} · {% endif %}{% endfor %}.
+  Value and deadline problems are <span class="flag">flagged</span> rather than excluded.
+</section>
+
+<table>
+  <thead><tr><th>#</th><th>Notice</th><th>Buyer</th><th class="num">Value</th><th>Deadline</th><th class="num">Fit</th></tr></thead>
+  <tbody>
+  {% for r in results %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>
+        <details>
+          <summary><strong>{{ r.notice.title }}</strong> <span class="muted small">{{ r.notice.source }} · {{ r.notice.notice_id }}</span></summary>
+          <table class="small">
+            <thead><tr><th>Component</th><th class="num">Score</th><th class="num">Weight</th><th>Why</th></tr></thead>
+            {% for c in r.components %}
+            <tr>
+              <td>{{ c.name }}</td>
+              <td class="num"><div class="meter" title="{{ '%.2f'|format(c.score) }}"><i style="width: {{ (c.score * 100)|round(0) }}%"></i></div></td>
+              <td class="num">{{ '%.0f'|format(c.weight * 100) }}%</td>
+              <td>{{ c.reason }}</td>
+            </tr>
+            {% endfor %}
+          </table>
+          {% if r.notice.cpv_codes %}<p class="small muted">CPV: {{ r.notice.cpv_codes[:6]|join(', ') }}</p>{% endif %}
+          {% if r.notice.url %}<p class="small"><a href="{{ r.notice.url }}">Official notice</a></p>{% endif %}
+        </details>
+        {% for f in r.flags %}<div class="flag">⚑ {{ f }}</div>{% endfor %}
+      </td>
+      <td>{{ r.notice.buyer or '—' }}</td>
+      <td class="num">{{ r.notice.estimated_value|money(r.notice.currency) }}</td>
+      <td>{{ r.notice.deadline.strftime('%d %b %Y') if r.notice.deadline else '—' }}</td>
+      <td class="num"><strong>{{ r.total }}</strong></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

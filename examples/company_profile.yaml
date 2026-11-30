@@ -1,0 +1,68 @@
+# A FICTIONAL Irish IT services SME used for demos and tests.
+# Any resemblance to a real company is coincidental. No CRO number is set on purpose.
+name: Sceilg Data Services Ltd
+cro_number: null
+currency: EUR
+cpv_interests:
+  - "72000000"   # IT services: consulting, software development, Internet and support
+  - "72200000"   # Software programming and consultancy services
+  - "72300000"   # Data services
+  - "72500000"   # Computer-related services
+  - "48000000"   # Software package and information systems
+keywords:
+  - software development
+  - cloud migration
+  - data platform
+  - cyber security
+  - managed services
+  - digital transformation
+  - web application
+  - case management system
+regions:
+  - Dublin
+  - Leinster
+  - Galway
+  - Ireland
+turnover_by_year:
+  2023: 1800000
+  2024: 2100000
+  2025: 2400000
+employees: 22
+certifications:
+  - ISO 9001:2015
+  - ISO 27001:2022
+insurance:
+  public_liability: 6500000
+  employers_liability: 13000000
+  professional_indemnity: 2000000
+tax_clearance: true
+past_contracts:
+  - client: Galway County Council
+    value: 420000
+    year: 2024
+    description: Planning case management system replacement and data migration
+    reference_available: true
+    cpv_codes: ["72200000"]
+  - client: Health Service Executive
+    value: 310000
+    year: 2023
+    description: Cloud migration of a regional patient booking application to Azure
+    reference_available: true
+    cpv_codes: ["72000000"]
+  - client: Dublin City Council
+    value: 180000
+    year: 2025
+    description: Open data platform and public web application development
+    reference_available: true
+    cpv_codes: ["72300000"]
+  - client: Irish Water
+    value: 95000
+    year: 2021
+    description: Managed service desk support for field operations software
+    reference_available: false
+    cpv_codes: ["72500000"]
+capabilities: >
+  Bespoke software development, cloud migration (Azure and AWS), data platforms and
+  analytics, cyber security assessments, managed IT services and support, web and mobile
+  applications, case management systems for local authorities and health bodies.
+max_contract_value_comfort: 1500000
