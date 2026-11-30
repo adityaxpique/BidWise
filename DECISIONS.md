@@ -169,3 +169,16 @@ Each entry records a design decision, the alternatives, and the trade-offs accep
 - Why: respects access controls. Trade-off: the TED answer-key evaluation on real documents
   depends on the owner dropping packs into `data/manual/`.
 - Revisit if: FTS starts publishing document URLs (Procurement Act notices may).
+
+## D-017: Synthetic packs use fictional buyers, a banner, and buyer-side distractors
+- Milestone: M5
+- Context: Synthetic documents must look realistic enough to test extraction, without imitating
+  real organisations or being mistaken for real tenders.
+- Options considered: reuse real buyer names; fictional buyers with a "synthetic" banner on
+  every page.
+- Decision: fictional buyers; every PDF page header and DOCX header says "SYNTHETIC TEST
+  DOCUMENT". Each pack also contains sentences with modal verbs that bind the *buyer* ("The
+  evaluation committee shall consist of...") which are deliberately absent from the answer key.
+- Why: no impersonation risk; distractors keep the precision metric honest. Trade-off: buyer
+  distractors are a narrow sample of real-world noise.
+- Revisit if: hand-labelled real documents show other common false-positive patterns.

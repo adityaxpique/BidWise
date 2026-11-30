@@ -7,6 +7,7 @@
 - [x] M2 Data discovery: real samples fetched from all four sources, schemas in docs/data-sources.md, fixtures + ATTRIBUTION
 - [x] M3 Ingest: eTenders (CKAN URL discovery, cp1252, multi-supplier split), CRO (chunked), TED (search + eForms criteria + results), FTS (OCDS + attachment discovery)
 - [x] M4 Company profile (YAML + CRO enrichment) and discover with six-component explainable fit; Rich table + reports/discover.html
+- [x] M5 Synthetic tender packs (4 docs, PDF+DOCX mix, varied phrasing, buried items, distractors, award table) with answer_key.json; byte-deterministic per seed
 
 ## Notes
 

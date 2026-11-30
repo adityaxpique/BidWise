@@ -15,6 +15,8 @@ from bidwise.ingest.store import DEFAULT_DB, Store
 app = typer.Typer(help="Bidwise: Irish public tender intelligence for SMEs.", no_args_is_help=True)
 ingest_app = typer.Typer(help="Load open data into the local SQLite store.", no_args_is_help=True)
 app.add_typer(ingest_app, name="ingest")
+synth_app = typer.Typer(help="Generate synthetic test data.", no_args_is_help=True)
+app.add_typer(synth_app, name="synth")
 console = Console(width=None if sys.stdout.isatty() else 160)
 
 for _stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252
@@ -225,6 +227,22 @@ def discover(
         weights=weights,
     )
     console.print(f"Report: {out}")
+
+
+@synth_app.command("tender")
+def synth_tender(
+    seed: int = typer.Option(1),
+    out: Path | None = typer.Option(
+        None, "-o", "--out", help="Default data/synthetic/synth-<seed>/"
+    ),
+) -> None:
+    """Generate a synthetic tender pack (PDF + DOCX) with answer_key.json."""
+    from bidwise.synth.tender_docs import generate, load_answer_key
+
+    folder = generate(seed, out or Path(f"data/synthetic/synth-{seed:03d}"))
+    key = load_answer_key(folder)
+    pf = sum(1 for k in key if k.kind == "pass_fail")
+    console.print(f"Wrote {folder}: {len(key)} requirements in answer key ({pf} pass/fail)")
 
 
 if __name__ == "__main__":
