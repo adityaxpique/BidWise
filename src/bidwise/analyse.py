@@ -17,6 +17,7 @@ from bidwise.dissect.pipeline import DissectResult, dissect
 from bidwise.ingest.store import Store
 from bidwise.models import BidDecision, CompanyProfile, GapItem, Notice
 from bidwise.report.html import render
+from bidwise.report.ical import deadlines_ics
 from bidwise.report.xlsx import write_matrix
 
 CONTEXT_CHARS = 220
@@ -131,6 +132,9 @@ def write_outputs(a: Analysis, profile: CompanyProfile, meta: dict[str, Any]) ->
     payload = to_json(a, profile, meta)
     (a.out_dir / "result.json").write_text(
         json.dumps(payload, indent=1, default=str), encoding="utf-8"
+    )
+    (a.out_dir / "deadlines.ics").write_text(
+        deadlines_ics(a.tender_id, a.title, payload["requirements"]), encoding="utf-8", newline=""
     )
     render_report(payload, a.out_dir / "report.html")
 

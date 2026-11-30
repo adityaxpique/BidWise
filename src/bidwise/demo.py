@@ -35,7 +35,8 @@ def _steps_live(db: str) -> list[list[str]]:
         ["ingest", "fts", "--limit", "100", "--db", db],
         ["discover", "--profile", PROFILE, "--open-only", "--top", "20", "--db", db,
          "--out", "reports/live/discover.html"],
-        ["market", "--cpv", "72000000", "--since", "2022", "--db", db, "--out", "reports/live/market.html"],
+        ["market", "--cpv", "72000000", "--since", "2022", "--refresh-todo", "--db", db,
+         "--out", "reports/live/market.html"],
         ["evaluate", "matching", "--db", db],
         ["evaluate", "ted", "--db", db],
     ]  # fmt: skip

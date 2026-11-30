@@ -266,3 +266,15 @@ Each entry records a design decision, the alternatives, and the trade-offs accep
   The fixture CRO sample was built to include likely matches, so fixture match rates overstate
   real ones.
 - Revisit if: labels show many errors near the thresholds (then tune, or use method="lr").
+
+## D-024: Demos are a CLI command; the Makefile only wraps it
+- Milestone: M11
+- Context: The brief asks for `make demo-offline/live/llm`, but `make` isn't installed on the
+  Windows machine this was built on (nor on most Windows machines).
+- Options considered: Makefile only; shell scripts; a `bidwise demo offline|live|llm` command.
+- Decision: the steps live in `bidwise/demo.py` and run through the CLI in-process; the Makefile
+  targets call `uv run bidwise demo …`. The offline demo pins "today" to 2026-11-30 so the fixture
+  notices and synthetic deadlines stay open and the output is reproducible.
+- Why: one cross-platform path a stranger can run in minutes; the e2e test runs the same steps with
+  network access blocked. Trade-off: the pinned date must be bumped if fixtures are refreshed.
+- Revisit if: fixtures are rebuilt from a newer download.

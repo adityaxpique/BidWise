@@ -44,7 +44,7 @@
   <div class="stat"><div class="k">Coverage (modal sentences)</div><div class="v">{{ '%.0f'|format(p.stats.coverage * 100) }}%</div></div>
   <div class="stat"><div class="k">Fit score</div><div class="v">{{ p.fit.total if p.fit else '—' }}</div></div>
 </div>
-<p class="small"><a href="compliance_matrix.xlsx">compliance_matrix.xlsx</a> · <a href="outline.md">outline.md</a> · <a href="result.json">result.json</a>
+<p class="small"><a href="compliance_matrix.xlsx">compliance_matrix.xlsx</a> · <a href="outline.md">outline.md</a> · <a href="deadlines.ics">deadlines.ics</a> (calendar with reminders) · <a href="result.json">result.json</a>
  · Status: {% for s, n in status_counts|dictsort %}<span class="pill s-{{ s }}">{{ s.replace('_', ' ') }} {{ n }}</span> {% endfor %}</p>
 
 {% if p.fit %}

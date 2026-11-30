@@ -290,6 +290,9 @@ def market(
     since: int | None = typer.Option(None, help="Award year from."),
     out: Path = typer.Option(Path("reports/market.html")),
     todo_size: int = typer.Option(200, help="Size of the stratified labelling sample."),
+    refresh_todo: bool = typer.Option(
+        False, help="Rewrite labels/matches_todo.jsonl from this run."
+    ),
     db: Path = DB_OPTION,
 ) -> None:
     """Who wins what: buyers, winners (resolved to CRO via Tributary), values, incumbency."""
@@ -304,7 +307,7 @@ def market(
     resolve.save(store, resolutions)
     intel = build_intel(store, resolutions, cpv=cpv, buyer=buyer, since=since)
     render("market.html", out, m=intel, bins=VALUE_BINS, backend=BACKEND)
-    if not TODO.exists():
+    if refresh_todo or not TODO.exists():
         write_todo(stratified_sample(resolutions, todo_size))
         console.print(f"Wrote labelling sample: {TODO}")
     rate = f"{intel.unresolved_rate:.0%}" if intel.unresolved_rate is not None else "n/a"
